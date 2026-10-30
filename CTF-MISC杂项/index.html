@@ -1,287 +1,209 @@
-
-
-<!DOCTYPE html>
-<html lang="en" data-default-color-scheme=dark>
-
-
-
-<head>
-  <meta charset="UTF-8">
-
-  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
-  <link rel="icon" href="/img/fluid.png">
-  
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
-  <meta http-equiv="x-ua-compatible" content="ie=edge">
-  
-  <meta name="theme-color" content="#2f4154">
-  <meta name="author" content="Lixiney">
-  <meta name="keywords" content="">
-  
-    <meta name="description" content="[TOC] MISC 杂项文件的操作文件类型识别 file 命令	使用场景：不知道文件名，无法打开文件 winhex          使用场景：windows下通过文件头信息判断文件类型  常见文件头、文件尾    文件格式 文件头 文件尾    JPEG (jpg)文件头 FFD8FF FF D9   PNG (png)文件头 89504E47 AE 42 60 82   GIF (gif)">
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>CTF-MISC杂项 | Lixiney's Blog</title><meta name="author" content="Lixiney"><meta name="copyright" content="Lixiney"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="[TOC] MISC 杂项文件的操作文件类型识别 file 命令	使用场景：不知道文件名，无法打开文件 winhex          使用场景：windows下通过文件头信息判断文件类型  常见文件头、文件尾    文件格式 文件头 文件尾    JPEG (jpg)文件头 FFD8FF FF D9   PNG (png)文件头 89504E47 AE 42 60 82   GIF (gif)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="CTF-MISC杂项">
 <meta property="og:url" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/index.html">
 <meta property="og:site_name" content="Lixiney&#39;s Blog">
 <meta property="og:description" content="[TOC] MISC 杂项文件的操作文件类型识别 file 命令	使用场景：不知道文件名，无法打开文件 winhex          使用场景：windows下通过文件头信息判断文件类型  常见文件头、文件尾    文件格式 文件头 文件尾    JPEG (jpg)文件头 FFD8FF FF D9   PNG (png)文件头 89504E47 AE 42 60 82   GIF (gif)">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/1.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/aaaaa.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/2.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/32.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215529315.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215627441.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215714901.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/14.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/31.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/15.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/16.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/18.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/17.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/19.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/image-20251024234718310.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/20.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/25.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/22.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/23.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/26.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/27.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/28.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/30.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/3.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/4.png">
-<meta property="og:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/Mouse_Key2.png">
+<meta property="og:image" content="https://blog.lixey.top/img/butterfly-icon.png">
 <meta property="article:published_time" content="2024-09-02T13:20:14.000Z">
 <meta property="article:modified_time" content="2025-11-28T14:22:10.164Z">
 <meta property="article:author" content="Lixiney">
 <meta property="article:tag" content="CTF">
 <meta property="article:tag" content="MISC">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/1.png">
-  
-  
-  
-  <title>CTF-MISC杂项 - Lixiney&#39;s Blog</title>
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
-
-
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
-
-
-
-<!-- 主题依赖的图标库，不要自行修改 -->
-<!-- Do not modify the link that theme dependent icons -->
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
-
-
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
-
-
-<link  rel="stylesheet" href="/css/main.css" />
-
-
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
-  
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
-  
-
-
-
-
-  <script id="fluid-configs">
-    var Fluid = window.Fluid || {};
-    Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"blog.lixey.top","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
-
-    if (CONFIG.web_analytics.follow_dnt) {
-      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://blog.lixey.top/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "CTF-MISC杂项",
+  "url": "https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/",
+  "image": "https://blog.lixey.top/img/butterfly-icon.png",
+  "datePublished": "2024-09-02T13:20:14.000Z",
+  "dateModified": "2025-11-28T14:22:10.164Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Lixiney",
+      "url": "https://blog.lixey.top"
     }
-  </script>
-  <script  src="/js/utils.js" ></script>
-  <script  src="/js/color-schema.js" ></script>
-  
-
-
-  
-<meta name="generator" content="Hexo 8.1.1"><link rel="alternate" href="/rss.xml" title="Lixiney's Blog" type="application/rss+xml">
-</head>
-
-
-<body>
-  
-
-  <header>
-    
-
-<div class="header-inner" style="height: 70vh;">
-  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <strong>Lixiney&#39;s Blog</strong>
-    </a>
-
-    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <div class="animated-icon"><span></span><span></span><span></span></div>
-    </button>
-
-    <!-- Collapsible content -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ml-auto text-center">
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/" target="_self">
-                <i class="iconfont icon-home-fill"></i>
-                <span>首页</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/categories/" target="_self">
-                <i class="iconfont icon-category-fill"></i>
-                <span>分类</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/tags/" target="_self">
-                <i class="iconfont icon-tags-fill"></i>
-                <span>标签</span>
-              </a>
-            </li>
-          
-        
-        
-          <li class="nav-item" id="search-btn">
-            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
-              <i class="iconfont icon-search"></i>
-            </a>
-          </li>
-          
-        
-        
-          <li class="nav-item" id="color-toggle-btn">
-            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
-              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
-            </a>
-          </li>
-        
-      </ul>
-    </div>
-  </div>
-</nav>
-
-  
-
-<div id="banner" class="banner" parallax=true
-     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
-  <div class="full-bg-img">
-    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
-      <div class="banner-text text-center fade-in-up">
-        <div class="h2">
-          
-            <span id="subtitle" data-typed-text="CTF-MISC杂项"></span>
-          
-        </div>
-
-        
-          
-  <div class="mt-3">
-    
-    
-      <span class="post-meta">
-        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2024-09-02 21:20" pubdate>
-          September 2, 2024 pm
-        </time>
-      </span>
-    
-  </div>
-
-  <div class="mt-1">
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-chart"></i>
-        
-          2k words
-        
-      </span>
-    
-
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-clock-fill"></i>
-        
-        
-        
-          17 mins
-        
-      </span>
-    
-
-    
-    
-  </div>
-
-
-        
-      </div>
-
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
       
-    </div>
-  </div>
-</div>
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
 
-</div>
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
 
-  </header>
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
 
-  <main>
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
     
       
-
-<div class="container-fluid nopadding-x">
-  <div class="row nomargin-x">
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-
-    </div>
-
-    <div class="col-lg-8 nopadding-x-md">
-      <div class="container nopadding-x-md" id="board-ctn">
-        <div id="board">
-          <article class="post-content mx-auto">
-            <h1 id="seo-header">CTF-MISC杂项</h1>
-            
-            
-              <div class="markdown-body">
-                
-                <p>[TOC]</p>
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'CTF-MISC杂项',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 8.1.1"><link rel="alternate" href="/rss.xml" title="Lixiney's Blog" type="application/rss+xml">
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/background.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">33</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">35</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">6</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/background.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Lixiney's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">CTF-MISC杂项</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">CTF-MISC杂项</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2024-09-02T13:20:14.000Z" title="Created 2024-09-02 21:20:14">2024-09-02</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2025-11-28T14:22:10.164Z" title="Updated 2025-11-28 22:22:10">2025-11-28</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>[TOC]</p>
 <h1 id="MISC-杂项"><a href="#MISC-杂项" class="headerlink" title="MISC 杂项"></a>MISC 杂项</h1><h2 id="文件的操作"><a href="#文件的操作" class="headerlink" title="文件的操作"></a>文件的操作</h2><h3 id="文件类型识别"><a href="#文件类型识别" class="headerlink" title="文件类型识别"></a>文件类型识别</h3><ol>
 <li>file 命令	使用场景：不知道文件名，无法打开文件</li>
 <li>winhex          使用场景：windows下通过文件头信息判断文件类型</li>
@@ -378,32 +300,29 @@
 <ul>
 <li>分析文件</li>
 </ul>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> binwalk filename</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> binwalk filename</span><br></pre></td></tr></table></figure>
 
 <ul>
 <li>分离文件</li>
 </ul>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> binwalk -e filename</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> binwalk -e filename</span><br></pre></td></tr></table></figure>
 
 <ol>
 <li>foremost 工具</li>
 </ol>
 <p>如果 binwalk 无法正确 分离出文件，可以使用该工具</p>
 <p>用法：</p>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> foremost 文件名 -o 输出文件夹</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> foremost 文件名 -o 输出文件夹</span><br></pre></td></tr></table></figure>
 
 <ol>
 <li>dd</li>
 </ol>
 <p>当文件自动分离出错或者因为其他原因无法自动分离时，可以使用 dd 实现文件手动分离</p>
 <p>用法：</p>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> <span class="hljs-built_in">dd</span> <span class="hljs-keyword">if</span>=源文件 of=目标文件名 bs=1 skip=开始分离的字节数</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">dd</span> <span class="keyword">if</span>=源文件 of=目标文件名 bs=1 skip=开始分离的字节数</span><br></pre></td></tr></table></figure>
 
 <p>参数说明：</p>
-<div class="code-wrapper"><pre><code class="hljs ini"><span class="hljs-attr">if</span>=file 	<span class="hljs-comment">#输入文件名，缺省为标准输入</span>
-<span class="hljs-attr">of</span>=file 	<span class="hljs-comment">#输出文件名，缺省为标准输入</span>
-<span class="hljs-attr">bs</span>=bytes	<span class="hljs-comment">#同时设置读写块的大小为bytes，可代替ibs和obs</span>
-<span class="hljs-attr">skip</span>=blocks	<span class="hljs-comment">#从输入文件开头跳过blocks个块后再开始复制</span></code></pre></div>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">if=file 	#输入文件名，缺省为标准输入</span><br><span class="line">of=file 	#输出文件名，缺省为标准输入</span><br><span class="line">bs=bytes	#同时设置读写块的大小为bytes，可代替ibs和obs</span><br><span class="line">skip=blocks	#从输入文件开头跳过blocks个块后再开始复制</span><br></pre></td></tr></table></figure>
 
 <p><strong>方法二：可以尝试修改后缀名，但当隐藏了多种格式时可能会失败</strong></p>
 <h3 id="文件合并"><a href="#文件合并" class="headerlink" title="文件合并"></a>文件合并</h3><ol>
@@ -411,34 +330,34 @@
 </ol>
 <p>使用场景：linux 下，通常对文件名相似的文件要进行批量合并</p>
 <p>格式：</p>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">cat</span> 文件名1 文件名2 文件名3 &gt; 输出的文件</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> 文件名1 文件名2 文件名3 &gt; 输出的文件</span><br></pre></td></tr></table></figure>
 
 <p>完整性检测：</p>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">md5sum</span> 文件名</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">md5sum</span> 文件名</span><br></pre></td></tr></table></figure>
 
 <ol start="2">
 <li>windows 下的文件合并</li>
 </ol>
 <p>使用场景：windows 下，通常要对文件名相似的文件进行批量合并</p>
 <p>格式：</p>
-<div class="code-wrapper"><pre><code class="hljs bash">copy /B 合并的文件 输出的文件命令</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">copy /B 合并的文件 输出的文件命令</span><br></pre></td></tr></table></figure>
 
 <p>完整性检测：</p>
-<div class="code-wrapper"><pre><code class="hljs bash">certutil -hashfile 文件名 md5</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">certutil -hashfile 文件名 md5 </span><br></pre></td></tr></table></figure>
 
 <h2 id="图片隐写"><a href="#图片隐写" class="headerlink" title="图片隐写"></a>图片隐写</h2><h3 id="补充："><a href="#补充：" class="headerlink" title="补充："></a>补充：</h3><p>​	首先使用 16进制编辑器 查看文件 或者使用 binwalk  有时 flag 会直接写在 里面</p>
 <h3 id="LSB-隐写"><a href="#LSB-隐写" class="headerlink" title="LSB 隐写"></a>LSB 隐写</h3><ol>
 <li>zsteg 工具</li>
 </ol>
 <p>安装：（Kali linux）</p>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> apt install gem</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt install gem</span><br></pre></td></tr></table></figure>
 
-<div class="code-wrapper"><pre><code class="hljs bash">gem install zsteg</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gem install zsteg</span><br></pre></td></tr></table></figure>
 
 <p>使用：</p>
-<div class="code-wrapper"><pre><code class="hljs bash">zsteg xxxx.jpg</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">zsteg xxxx.jpg</span><br></pre></td></tr></table></figure>
 
-<div class="code-wrapper"><pre><code class="hljs bash">zsteg -E <span class="hljs-string">&quot;b1,rgb,lsb,xy&quot;</span> 42011487927629132.png &gt; 123.zip</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">zsteg -E <span class="string">&quot;b1,rgb,lsb,xy&quot;</span> 42011487927629132.png &gt; 123.zip</span><br></pre></td></tr></table></figure>
 
 
 
@@ -446,51 +365,20 @@
 <li>wbstego4 工具</li>
 </ol>
 <p>解密通过 lsb 加密的图片，bmp格式</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/1.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/1.png"></p>
 <ol start="3">
 <li>stegsolve</li>
 </ol>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/aaaaa.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/aaaaa.png"></p>
 <h3 id="PNG-图片宽高"><a href="#PNG-图片宽高" class="headerlink" title="PNG 图片宽高"></a>PNG 图片宽高</h3><p>图片 CRC 计算</p>
 <p>TweakPNG</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/2.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/32.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/2.png"></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/32.png"></p>
 <p>python -&gt; 计算文件宽高 </p>
-<div class="code-wrapper"><pre><code class="hljs python"><span class="hljs-keyword">import</span> zlib
-<span class="hljs-keyword">import</span> struct
-<span class="hljs-keyword">import</span> argparse
-<span class="hljs-keyword">import</span> itertools
-
-
-parser = argparse.ArgumentParser()
-parser.add_argument(<span class="hljs-string">&quot;-f&quot;</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">str</span>, default=<span class="hljs-literal">None</span>, required=<span class="hljs-literal">True</span>,
-                 <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;输入同级目录下图片的名称&quot;</span>)
-args  = parser.parse_args()
-
-
-bin_data = <span class="hljs-built_in">open</span>(args.f, <span class="hljs-string">&#x27;rb&#x27;</span>).read()
-crc32key = zlib.crc32(bin_data[<span class="hljs-number">12</span>:<span class="hljs-number">29</span>]) <span class="hljs-comment"># 计算crc</span>
-original_crc32 = <span class="hljs-built_in">int</span>(bin_data[<span class="hljs-number">29</span>:<span class="hljs-number">33</span>].<span class="hljs-built_in">hex</span>(), <span class="hljs-number">16</span>) <span class="hljs-comment"># 原始crc</span>
-
-
-<span class="hljs-keyword">if</span> crc32key == original_crc32: <span class="hljs-comment"># 计算crc对比原始crc</span>
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;宽高没有问题!&#x27;</span>)
-<span class="hljs-keyword">else</span>:
-    input_ = <span class="hljs-built_in">input</span>(<span class="hljs-string">&quot;宽高被改了, 是否CRC爆破宽高? (Y/n):&quot;</span>)
-    <span class="hljs-keyword">if</span> input_ <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;Y&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-string">&quot;&quot;</span>]:
-        exit()
-    <span class="hljs-keyword">else</span>: 
-        <span class="hljs-keyword">for</span> i, j <span class="hljs-keyword">in</span> itertools.product(<span class="hljs-built_in">range</span>(<span class="hljs-number">4095</span>), <span class="hljs-built_in">range</span>(<span class="hljs-number">4095</span>)): <span class="hljs-comment"># 理论上0x FF FF FF FF，但考虑到屏幕实际/cpu，0x 0F FF就差不多了，也就是4095宽度和高度</span>
-            data = bin_data[<span class="hljs-number">12</span>:<span class="hljs-number">16</span>] + struct.pack(<span class="hljs-string">&#x27;&gt;i&#x27;</span>, i) + struct.pack(<span class="hljs-string">&#x27;&gt;i&#x27;</span>, j) + bin_data[<span class="hljs-number">24</span>:<span class="hljs-number">29</span>]
-            crc32 = zlib.crc32(data)
-            <span class="hljs-keyword">if</span>(crc32 == original_crc32): <span class="hljs-comment"># 计算当图片大小为i:j时的CRC校验值，与图片中的CRC比较，当相同，则图片大小已经确定</span>
-                <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\nCRC32: <span class="hljs-subst">&#123;<span class="hljs-built_in">hex</span>(original_crc32)&#125;</span>&quot;</span>)
-                <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;宽度: <span class="hljs-subst">&#123;i&#125;</span>, hex: <span class="hljs-subst">&#123;<span class="hljs-built_in">hex</span>(i)&#125;</span>&quot;</span>)
-                <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;高度: <span class="hljs-subst">&#123;j&#125;</span>, hex: <span class="hljs-subst">&#123;<span class="hljs-built_in">hex</span>(j)&#125;</span>&quot;</span>)
-                exit(<span class="hljs-number">0</span>)</code></pre></div>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> zlib</span><br><span class="line"><span class="keyword">import</span> struct</span><br><span class="line"><span class="keyword">import</span> argparse</span><br><span class="line"><span class="keyword">import</span> itertools</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">parser = argparse.ArgumentParser()</span><br><span class="line">parser.add_argument(<span class="string">&quot;-f&quot;</span>, <span class="built_in">type</span>=<span class="built_in">str</span>, default=<span class="literal">None</span>, required=<span class="literal">True</span>,</span><br><span class="line">                 <span class="built_in">help</span>=<span class="string">&quot;输入同级目录下图片的名称&quot;</span>)</span><br><span class="line">args  = parser.parse_args()</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">bin_data = <span class="built_in">open</span>(args.f, <span class="string">&#x27;rb&#x27;</span>).read()</span><br><span class="line">crc32key = zlib.crc32(bin_data[<span class="number">12</span>:<span class="number">29</span>]) <span class="comment"># 计算crc</span></span><br><span class="line">original_crc32 = <span class="built_in">int</span>(bin_data[<span class="number">29</span>:<span class="number">33</span>].<span class="built_in">hex</span>(), <span class="number">16</span>) <span class="comment"># 原始crc</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> crc32key == original_crc32: <span class="comment"># 计算crc对比原始crc</span></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&#x27;宽高没有问题!&#x27;</span>)</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    input_ = <span class="built_in">input</span>(<span class="string">&quot;宽高被改了, 是否CRC爆破宽高? (Y/n):&quot;</span>)</span><br><span class="line">    <span class="keyword">if</span> input_ <span class="keyword">not</span> <span class="keyword">in</span> [<span class="string">&quot;Y&quot;</span>, <span class="string">&quot;y&quot;</span>, <span class="string">&quot;&quot;</span>]:</span><br><span class="line">        exit()</span><br><span class="line">    <span class="keyword">else</span>: </span><br><span class="line">        <span class="keyword">for</span> i, j <span class="keyword">in</span> itertools.product(<span class="built_in">range</span>(<span class="number">4095</span>), <span class="built_in">range</span>(<span class="number">4095</span>)): <span class="comment"># 理论上0x FF FF FF FF，但考虑到屏幕实际/cpu，0x 0F FF就差不多了，也就是4095宽度和高度</span></span><br><span class="line">            data = bin_data[<span class="number">12</span>:<span class="number">16</span>] + struct.pack(<span class="string">&#x27;&gt;i&#x27;</span>, i) + struct.pack(<span class="string">&#x27;&gt;i&#x27;</span>, j) + bin_data[<span class="number">24</span>:<span class="number">29</span>]</span><br><span class="line">            crc32 = zlib.crc32(data)</span><br><span class="line">            <span class="keyword">if</span>(crc32 == original_crc32): <span class="comment"># 计算当图片大小为i:j时的CRC校验值，与图片中的CRC比较，当相同，则图片大小已经确定</span></span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;\nCRC32: <span class="subst">&#123;<span class="built_in">hex</span>(original_crc32)&#125;</span>&quot;</span>)</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;宽度: <span class="subst">&#123;i&#125;</span>, hex: <span class="subst">&#123;<span class="built_in">hex</span>(i)&#125;</span>&quot;</span>)</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;高度: <span class="subst">&#123;j&#125;</span>, hex: <span class="subst">&#123;<span class="built_in">hex</span>(j)&#125;</span>&quot;</span>)</span><br><span class="line">                exit(<span class="number">0</span>)</span><br></pre></td></tr></table></figure>
 
 <p>使用方法：</p>
-<div class="code-wrapper"><pre><code class="hljs bash">python 文件名.py -f 图片</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python 文件名.py -f 图片</span><br></pre></td></tr></table></figure>
 
 
 
@@ -500,102 +388,88 @@ original_crc32 = <span class="hljs-built_in">int</span>(bin_data[<span class="hl
 <ol>
 <li>将图片拖进去</li>
 </ol>
-<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215529315.png" srcset="/img/loading.gif" lazyload alt="image-20251128215529315"></p>
+<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215529315.png" alt="image-20251128215529315"></p>
 <ol start="2">
 <li>在 【key】 栏中输入 想要修改图片的高度，可以输入任何数</li>
 </ol>
-<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215627441.png" srcset="/img/loading.gif" lazyload alt="image-20251128215627441"></p>
+<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215627441.png" alt="image-20251128215627441"></p>
 <ol start="3">
 <li>点击 图片 – 修改 jpg 高度</li>
 </ol>
-<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215714901.png" srcset="/img/loading.gif" lazyload alt="image-20251128215714901"></p>
+<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251128215714901.png" alt="image-20251128215714901"></p>
 <h3 id="Exif隐写"><a href="#Exif隐写" class="headerlink" title="Exif隐写"></a>Exif隐写</h3><p>Exiftools</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/14.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/14.png"></p>
 <h3 id="GIF-隐写"><a href="#GIF-隐写" class="headerlink" title="GIF 隐写"></a>GIF 隐写</h3><p>stegsole -&gt;  需要 java 环境</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/31.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/31.png"></p>
 <p>逐帧查看</p>
 <h3 id="bftools-工具"><a href="#bftools-工具" class="headerlink" title="bftools 工具"></a>bftools 工具</h3><p>使用场景：在 windows 的 cmd 下，对加密过的图片文件进行解密</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/15.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/15.png"></p>
 <p>格式：</p>
-<div class="code-wrapper"><pre><code class="hljs bash">bftools decode braincopter 要解密的图片名称 -out 输出文件名</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">bftools decode braincopter 要解密的图片名称 -out 输出文件名</span><br></pre></td></tr></table></figure>
 
-<div class="code-wrapper"><pre><code class="hljs bash">bftools run 上一步输出的文件名称</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">bftools run 上一步输出的文件名称</span><br></pre></td></tr></table></figure>
 
-<h3 id="silenteye-工具"><a href="#silenteye-工具" class="headerlink" title="silenteye 工具"></a>silenteye 工具</h3><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/16.png" srcset="/img/loading.gif" lazyload></p>
+<h3 id="silenteye-工具"><a href="#silenteye-工具" class="headerlink" title="silenteye 工具"></a>silenteye 工具</h3><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/16.png"></p>
 <p>对音频或者图片解密</p>
 <h3 id="Stegdetect-工具探测加密方式"><a href="#Stegdetect-工具探测加密方式" class="headerlink" title="Stegdetect 工具探测加密方式"></a>Stegdetect 工具探测加密方式</h3><p>根据探测到的加密方式，选择对应的工具破解</p>
 <p>常见加密 : steg, Jphide, outguess, invisible secretc, f5 appendx 和 camouflage</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/18.png" srcset="/img/loading.gif" lazyload></p>
-<div class="code-wrapper"><pre><code class="hljs bash">stegdetect 文件名</code></pre></div>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/18.png"></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">stegdetect 文件名</span><br></pre></td></tr></table></figure>
 
-<div class="code-wrapper"><pre><code class="hljs bash">stegdetect -s 敏感度 文件名</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">stegdetect -s 敏感度 文件名</span><br></pre></td></tr></table></figure>
 
 <h3 id="outguess-工具"><a href="#outguess-工具" class="headerlink" title="outguess 工具"></a>outguess 工具</h3><p>当 stegdetect 提示 outguess 加密时 </p>
 <p>安装：（Kali Linux）</p>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> apt install outguess</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt install outguess</span><br></pre></td></tr></table></figure>
 
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/17.png" srcset="/img/loading.gif" lazyload></p>
-<div class="code-wrapper"><pre><code class="hljs bash">outguess 要解密的文件名 输出结果文件名</code></pre></div>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/17.png"></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">outguess 要解密的文件名 输出结果文件名</span><br></pre></td></tr></table></figure>
 
-<h3 id="JPhs-工具"><a href="#JPhs-工具" class="headerlink" title="JPhs 工具"></a>JPhs 工具</h3><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/19.png" srcset="/img/loading.gif" lazyload></p>
+<h3 id="JPhs-工具"><a href="#JPhs-工具" class="headerlink" title="JPhs 工具"></a>JPhs 工具</h3><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/19.png"></p>
 <h3 id="F5-工具"><a href="#F5-工具" class="headerlink" title="F5 工具"></a>F5 工具</h3><p>使用场景，当 stegdetect 识别出来是F5 加密的图片</p>
 <p>使用方法 ： 进入F5 -steganography_F5 目录 ,将 图片 拷贝 到给目录下</p>
-<div class="code-wrapper"><pre><code class="hljs bash">java extact 要解密的文件名 -p 密码</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">java extact 要解密的文件名 -p 密码</span><br></pre></td></tr></table></figure>
 
 
 
 <h3 id="Steghide-工具"><a href="#Steghide-工具" class="headerlink" title="Steghide 工具"></a>Steghide 工具</h3><p>安装 （Kali Linux）</p>
-<div class="code-wrapper"><pre><code class="hljs bash"><span class="hljs-built_in">sudo</span> apt install steghide</code></pre></div>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo apt install steghide</span><br></pre></td></tr></table></figure>
 
-<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251024234718310.png" srcset="/img/loading.gif" lazyload alt="image-20251024234718310"></p>
+<p><img src="/./CTF-MISC%E6%9D%82%E9%A1%B9/image-20251024234718310.png" alt="image-20251024234718310"></p>
 <p>使用：</p>
 <ul>
 <li>将信息从隐藏的载体中分离出来</li>
 </ul>
-<div class="code-wrapper"><pre><code class="hljs bash">steghide extract -sf 文件名 -p 密码[可以为空]</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">steghide extract -sf 文件名 -p 密码[可以为空]</span><br></pre></td></tr></table></figure>
 
 <ul>
 <li>将信息隐藏到载体中</li>
 </ul>
-<div class="code-wrapper"><pre><code class="hljs bash">steghide embed -cf test.jpg -ef secret.txt -p 123456</code></pre></div>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">steghide embed -cf test.jpg -ef secret.txt -p 123456</span><br></pre></td></tr></table></figure>
 
 
 
-<h3 id="CQR-二维码处理"><a href="#CQR-二维码处理" class="headerlink" title="CQR 二维码处理"></a>CQR 二维码处理</h3><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/20.png" srcset="/img/loading.gif" lazyload></p>
+<h3 id="CQR-二维码处理"><a href="#CQR-二维码处理" class="headerlink" title="CQR 二维码处理"></a>CQR 二维码处理</h3><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/20.png"></p>
 <ul>
 <li>二进制转二维码</li>
 </ul>
-<div class="code-wrapper"><pre><code class="hljs python"><span class="hljs-keyword">from</span> PIL <span class="hljs-keyword">import</span> Image
-MAX = <span class="hljs-number">25</span>
-pic = Image.new(<span class="hljs-string">&quot;RGB&quot;</span>,(MAX, MAX))
-<span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;得到的二进制数字&quot;</span>
-i=<span class="hljs-number">0</span>
-<span class="hljs-keyword">for</span> y <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span> (<span class="hljs-number">0</span>,MAX):
-    <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span> (<span class="hljs-number">0</span>,MAX):
-        <span class="hljs-keyword">if</span>(<span class="hljs-built_in">str</span>[i] == <span class="hljs-string">&#x27;1&#x27;</span>):
-            pic.putpixel([x,y],(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>))
-        <span class="hljs-keyword">else</span>:
-            pic.putpixel([x,y],(<span class="hljs-number">255</span>,<span class="hljs-number">255</span>,<span class="hljs-number">255</span>))
-        i = i+<span class="hljs-number">1</span>
-pic.show()
-pic.save(<span class="hljs-string">&quot;flag.png&quot;</span>)``
-</code></pre></div>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> PIL <span class="keyword">import</span> Image</span><br><span class="line">MAX = <span class="number">25</span></span><br><span class="line">pic = Image.new(<span class="string">&quot;RGB&quot;</span>,(MAX, MAX))</span><br><span class="line"><span class="built_in">str</span> = <span class="string">&quot;得到的二进制数字&quot;</span></span><br><span class="line">i=<span class="number">0</span></span><br><span class="line"><span class="keyword">for</span> y <span class="keyword">in</span> <span class="built_in">range</span> (<span class="number">0</span>,MAX):</span><br><span class="line">    <span class="keyword">for</span> x <span class="keyword">in</span> <span class="built_in">range</span> (<span class="number">0</span>,MAX):</span><br><span class="line">        <span class="keyword">if</span>(<span class="built_in">str</span>[i] == <span class="string">&#x27;1&#x27;</span>):</span><br><span class="line">            pic.putpixel([x,y],(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>))</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            pic.putpixel([x,y],(<span class="number">255</span>,<span class="number">255</span>,<span class="number">255</span>))</span><br><span class="line">        i = i+<span class="number">1</span></span><br><span class="line">pic.show()</span><br><span class="line">pic.save(<span class="string">&quot;flag.png&quot;</span>)``</span><br><span class="line"></span><br></pre></td></tr></table></figure>
 
 
 
 <h2 id="压缩文件处理"><a href="#压缩文件处理" class="headerlink" title="压缩文件处理"></a>压缩文件处理</h2><h3 id="伪加密"><a href="#伪加密" class="headerlink" title="伪加密"></a>伪加密</h3><p>如果压缩文件是加密的，或者文件头正常但是压缩错误，首先尝试问就按是否是伪加密。zip文件是否是加密，是通过标识符来显示的，在每个文件的文件目录字段有一位专门标识了文件是否加密，将其实设置为00表示该文件未加密，如果成功解压则文件为伪加密，如果解压出错说明文件为真加密，这时候就需要根据线索，或者使用工具来破解密码.</p>
 <p><strong>如果是真加密也不用担心，密码一般都不会太复杂，而且一般都会给出密码位数（在爆破工具中要选择位数），它主要考察有没有暴力破解的工具和技术</strong></p>
-<h4 id="zip-伪加密"><a href="#zip-伪加密" class="headerlink" title="zip 伪加密"></a>zip 伪加密</h4><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/25.png" srcset="/img/loading.gif" lazyload></p>
+<h4 id="zip-伪加密"><a href="#zip-伪加密" class="headerlink" title="zip 伪加密"></a>zip 伪加密</h4><p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/25.png"></p>
 <p>用 WinHex 或者 010editor 打开 文件 将 标识的两处 09 00 改成 00 00  保存文件</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/22.png" srcset="/img/loading.gif" lazyload></p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/23.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/22.png"></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/23.png"></p>
 <p><strong>注：如果修改错误或者是真加密，文件名后面会有 星号 （  *  ）或者打开错误</strong></p>
 <h4 id="rar-伪加密"><a href="#rar-伪加密" class="headerlink" title="rar 伪加密"></a>rar 伪加密</h4><p>rar 文件由于有头部校验， 使用 伪加密时 打开文件会出现报错，使用winhex 修改标志位后如果报错消失且正常解压缩，说明是伪加密。使用winhex 打开rar 文件，找到第24个字节，该字节尾数为4 表示加密，0表示无加密，将尾数改为0即可破解伪加密</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/26.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/26.png"></p>
 <h3 id="zip-密码破解"><a href="#zip-密码破解" class="headerlink" title="zip 密码破解"></a>zip 密码破解</h3><p>ziperello 工具</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/27.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/27.png"></p>
 <h3 id="rar-密码破解"><a href="#rar-密码破解" class="headerlink" title="rar 密码破解"></a>rar 密码破解</h3><p>ARCHPR 工具</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/28.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/28.png"></p>
 <p>如果知道密码的一部分可以选择使用掩码</p>
 <h5 id="明文攻击"><a href="#明文攻击" class="headerlink" title="明文攻击"></a>明文攻击</h5><p>使用场景：已知加密的压缩文件中的铭文内容</p>
 <p>例： 假设一个加密的压缩包中有两个文件 readme.txt 和 flag.txt，其中 flag.txt 的内容是我们希望知道的内容，而我们拥有readme.txt 的明文文件，使用上述两个文件可进行明文攻击</p>
@@ -611,7 +485,7 @@ pic.save(<span class="hljs-string">&quot;flag.png&quot;</span>)``
 <li>明文文件的压缩算法需要与加密压缩文件的压缩算法一致</li>
 </ul>
 <p><strong>有时候不一定能破解出文件口令，但是能够找到加密密钥等信息，可以直接将文件解密，点解确定保存解密后的文件即可</strong></p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/30.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/30.png"></p>
 <h2 id="流量分析-wireshark"><a href="#流量分析-wireshark" class="headerlink" title="流量分析 wireshark"></a>流量分析 wireshark</h2><p>流量分析中常用协议</p>
 <ul>
 <li>TCP</li>
@@ -625,376 +499,31 @@ pic.save(<span class="hljs-string">&quot;flag.png&quot;</span>)``
 <li>ICMP</li>
 <li>ARP</li>
 </ul>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/3.png" srcset="/img/loading.gif" lazyload></p>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/3.png"></p>
 <h3 id="流量包修复"><a href="#流量包修复" class="headerlink" title="流量包修复"></a>流量包修复</h3><h4 id="tshark"><a href="#tshark" class="headerlink" title="tshark"></a>tshark</h4><p>wireshark 的命令行版</p>
-<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/4.png" srcset="/img/loading.gif" lazyload></p>
-<h3 id="协议分析"><a href="#协议分析" class="headerlink" title="协议分析"></a>协议分析</h3><h3 id="数据提取"><a href="#数据提取" class="headerlink" title="数据提取"></a>数据提取</h3><h4 id="方法1："><a href="#方法1：" class="headerlink" title="方法1："></a>方法1：</h4><h5 id="过滤ip"><a href="#过滤ip" class="headerlink" title="过滤ip"></a>过滤ip</h5><div class="code-wrapper"><pre><code class="hljs llvm">ip.src <span class="hljs-keyword">eq</span> <span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span> <span class="hljs-keyword">or</span> ip.dst <span class="hljs-keyword">eq</span> <span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span> 或 ip.addr <span class="hljs-keyword">eq</span> <span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span>.<span class="hljs-keyword">x</span></code></pre></div>
+<p><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/4.png"></p>
+<h3 id="协议分析"><a href="#协议分析" class="headerlink" title="协议分析"></a>协议分析</h3><h3 id="数据提取"><a href="#数据提取" class="headerlink" title="数据提取"></a>数据提取</h3><h4 id="方法1："><a href="#方法1：" class="headerlink" title="方法1："></a>方法1：</h4><h5 id="过滤ip"><a href="#过滤ip" class="headerlink" title="过滤ip"></a>过滤ip</h5><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ip.src eq x.x.x.x or ip.dst eq x.x.x.x 或 ip.addr eq x.x.x.x</span><br></pre></td></tr></table></figure>
 
-<h5 id="过滤端口"><a href="#过滤端口" class="headerlink" title="过滤端口"></a>过滤端口</h5><div class="code-wrapper"><pre><code class="hljs elm"><span class="hljs-title">tcp</span>.<span class="hljs-keyword">port</span> eq 80 or udp.<span class="hljs-keyword">port</span> eq 80
-<span class="hljs-title">tcp</span>.dst<span class="hljs-keyword">port</span> == 80 只显示tcp协议的目标端口为80 
-<span class="hljs-title">tcp</span>.src<span class="hljs-keyword">port</span> == 80 只显示tcp协议的源端口为80
-<span class="hljs-title">tcp</span>.<span class="hljs-keyword">port</span> &gt;= 1 and tcp.<span class="hljs-keyword">port</span> &lt;= 80</code></pre></div>
+<h5 id="过滤端口"><a href="#过滤端口" class="headerlink" title="过滤端口"></a>过滤端口</h5><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">tcp.port eq 80 or udp.port eq 80</span><br><span class="line">tcp.dstport == 80 只显示tcp协议的目标端口为80 </span><br><span class="line">tcp.srcport == 80 只显示tcp协议的源端口为80</span><br><span class="line">tcp.port &gt;= 1 and tcp.port &lt;= 80</span><br></pre></td></tr></table></figure>
 
-<h5 id="过滤协议"><a href="#过滤协议" class="headerlink" title="过滤协议"></a>过滤协议</h5><div class="code-wrapper"><pre><code class="hljs awk">tcp<span class="hljs-regexp">/udp/</span>arp<span class="hljs-regexp">/icmp/</span>http<span class="hljs-regexp">/ftp/</span>dns/ip</code></pre></div>
+<h5 id="过滤协议"><a href="#过滤协议" class="headerlink" title="过滤协议"></a>过滤协议</h5><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tcp/udp/arp/icmp/http/ftp/dns/ip</span><br></pre></td></tr></table></figure>
 
-<h5 id="过滤mac"><a href="#过滤mac" class="headerlink" title="过滤mac"></a>过滤mac</h5><div class="code-wrapper"><pre><code class="hljs apache"><span class="hljs-attribute">eth</span>.dst == A0:<span class="hljs-number">00</span>:<span class="hljs-number">00</span>:<span class="hljs-number">04</span>:C:<span class="hljs-number">84</span>   过滤目标mac地址</code></pre></div>
+<h5 id="过滤mac"><a href="#过滤mac" class="headerlink" title="过滤mac"></a>过滤mac</h5><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">eth.dst == A0:00:00:04:C:84   过滤目标mac地址</span><br></pre></td></tr></table></figure>
 
-<h5 id="包长度过滤"><a href="#包长度过滤" class="headerlink" title="包长度过滤"></a>包长度过滤</h5><div class="code-wrapper"><pre><code class="hljs abnf">udp.length <span class="hljs-operator">=</span><span class="hljs-operator">=</span> <span class="hljs-number">26</span></code></pre></div>
+<h5 id="包长度过滤"><a href="#包长度过滤" class="headerlink" title="包长度过滤"></a>包长度过滤</h5><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">udp.length == 26</span><br></pre></td></tr></table></figure>
 
-<h5 id="USB流量分析"><a href="#USB流量分析" class="headerlink" title="USB流量分析"></a>USB流量分析</h5><div class="code-wrapper"><pre><code class="hljs css">tshark -<span class="hljs-attribute">r</span> usb1<span class="hljs-selector-class">.pcap</span> -T fields -e usb<span class="hljs-selector-class">.capdata</span> &gt; usbdata<span class="hljs-selector-class">.txt</span></code></pre></div>
+<h5 id="USB流量分析"><a href="#USB流量分析" class="headerlink" title="USB流量分析"></a>USB流量分析</h5><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tshark -r usb1.pcap -T fields -e usb.capdata &gt; usbdata.txt</span><br></pre></td></tr></table></figure>
 
 
 
 <h4 id="方法2："><a href="#方法2：" class="headerlink" title="方法2："></a>方法2：</h4><ul>
 <li>使用 Github 上一个大佬写的工具\<ul>
 <li><a target="_blank" rel="noopener" href="https://github.com/Mumuzi7179/UsbKeyboard_Mouse_Hacker_Gui">https://github.com/Mumuzi7179/UsbKeyboard_Mouse_Hacker_Gui</a></li>
-<li><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/Mouse_Key2.png" srcset="/img/loading.gif" lazyload></li>
+<li><img src="/CTF-MISC%E6%9D%82%E9%A1%B9/Mouse_Key2.png"></li>
 </ul>
 </li>
 </ul>
 <ul>
 <li>选择要提取的数据，选择键盘或者鼠标流量，将cap文件拖入程序中即可</li>
 </ul>
-
-                
-              </div>
-            
-            <hr/>
-            <div>
-              <div class="post-metas my-3">
-  
-  
-    <div class="post-meta">
-      <i class="iconfont icon-tags"></i>
-      
-        <a href="/tags/MISC/" class="print-no-link">#MISC</a>
-      
-        <a href="/tags/CTF/" class="print-no-link">#CTF</a>
-      
-    </div>
-  
-</div>
-
-
-              
-  
-
-  <div class="license-box my-3">
-    <div class="license-title">
-      <div>CTF-MISC杂项</div>
-      <div>https://blog.lixey.top/CTF-MISC杂项/</div>
-    </div>
-    <div class="license-meta">
-      
-        <div class="license-meta-item">
-          <div>Author</div>
-          <div>Lixiney</div>
-        </div>
-      
-      
-        <div class="license-meta-item license-meta-date">
-          <div>Posted on</div>
-          <div>September 2, 2024</div>
-        </div>
-      
-      
-      
-        <div class="license-meta-item">
-          <div>Licensed under</div>
-          <div>
-            
-              
-              
-                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
-                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
-                    <i class="iconfont icon-cc-by"></i>
-                  </span>
-                </a>
-              
-            
-          </div>
-        </div>
-      
-    </div>
-    <div class="license-icon iconfont"></div>
-  </div>
-
-
-
-              
-                <div class="post-prevnext my-3">
-                  <article class="post-prev col-6">
-                    
-                    
-                      <a href="/STL%E5%BA%93%EF%BC%88%E4%BA%8C%EF%BC%89-Pair-x-y/" title="STL库（二）--Pair[x,y]">
-                        <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">STL库（二）--Pair[x,y]</span>
-                        <span class="visible-mobile">Previous</span>
-                      </a>
-                    
-                  </article>
-                  <article class="post-next col-6">
-                    
-                    
-                  </article>
-                </div>
-              
-            </div>
-
-            
-          </article>
-        </div>
-      </div>
-    </div>
-
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>Table of Contents</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
-
-    </div>
-  </div>
-</div>
-
-
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-
-
-
-
-    
-
-    
-      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
-        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
-      </a>
-    
-
-    
-      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-     aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header text-center">
-        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
-        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body mx-3">
-        <div class="md-form mb-5">
-          <input type="text" id="local-search-input" class="form-control validate">
-          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
-        </div>
-        <div class="list-group" id="local-search-result"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-    
-
-    
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-  
-    <div class="footer-content">
-       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
-    </div>
-  
-  
-  
-</div>
-
-  </footer>
-
-  <!-- Scripts -->
-  
-  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
-  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
-
-  <script>
-    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
-    NProgress.start()
-    window.addEventListener('load', function() {
-      NProgress.done();
-    })
-  </script>
-
-
-<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
-<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
-<script  src="/js/events.js" ></script>
-<script  src="/js/plugins.js" ></script>
-
-
-  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
-  <script>
-    (function (window, document) {
-      var typing = Fluid.plugins.typing;
-      var subtitle = document.getElementById('subtitle');
-      if (!subtitle || !typing) {
-        return;
-      }
-      var text = subtitle.getAttribute('data-typed-text');
-      
-        typing(text);
-      
-    })(window, document);
-  </script>
-
-
-
-
-  
-    <script  src="/js/img-lazyload.js" ></script>
-  
-
-
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    window.tocbot.init(Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc));
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-      }
-    });
-  });
-</script>
-
-
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
-
-  <script>Fluid.plugins.codeWidget();</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
-    window.anchors.options = {
-      placement: CONFIG.anchorjs.placement,
-      visible  : CONFIG.anchorjs.visible
-    };
-    if (CONFIG.anchorjs.icon) {
-      window.anchors.options.icon = CONFIG.anchorjs.icon;
-    }
-    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-    var res = [];
-    for (var item of el) {
-      res.push('.markdown-body > ' + item.trim());
-    }
-    if (CONFIG.anchorjs.placement === 'left') {
-      window.anchors.options.class = 'anchorjs-link-left';
-    }
-    window.anchors.add(res.join(', '));
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('anchors' in window) {
-        anchors.removeAll();
-        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-        var res = [];
-        for (var item of el) {
-          res.push('.markdown-body > ' + item.trim());
-        }
-        if (CONFIG.anchorjs.placement === 'left') {
-          anchors.options.class = 'anchorjs-link-left';
-        }
-        anchors.add(res.join(', '));
-      }
-    });
-  });
-</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
-    Fluid.plugins.fancyBox();
-  });
-</script>
-
-
-  <script>Fluid.plugins.imageCaption();</script>
-
-  <script  src="/js/local-search.js" ></script>
-
-
-
-
-
-<!-- 主题的启动项，将它保持在最底部 -->
-<!-- the boot of the theme, keep it at the bottom -->
-<script  src="/js/boot.js" ></script>
-
-
-  
-
-  <noscript>
-    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
-  </noscript>
-<script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://blog.lixey.top">Lixiney</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/">https://blog.lixey.top/CTF-MISC%E6%9D%82%E9%A1%B9/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/MISC/">MISC</a><a class="post-meta__tags" href="/tags/CTF/">CTF</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/STL%E5%BA%93%EF%BC%88%E4%BA%8C%EF%BC%89-Pair-x-y/" title="STL库（二）--Pair[x,y]"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">Previous</div><div class="info-item-2">STL库（二）--Pair[x,y]</div></div><div class="info-2"><div class="info-item-1">Pair[x,y]12可以理解为（x,y）数学中的坐标表示小技巧：使用typedef定义 typedef pair&lt;int,int&gt; PII  头文件1#include&lt;utility&gt;	  初始化123// 两种方法初始化pair&lt;string,int&gt; p(&quot;hello&quot;,1);p = make_pair(&quot;hello&quot;,1);  first() 和 second()123p(&quot;hello&quot;,1);p.first; //第一个元素 = hello;p.second; // 第二个元素 = 1;  嵌套（套娃）1vector&lt;vector&lt;pair&lt;int,int&gt;&gt;&gt;  //与vector结合再写个vector结合即可  12//套娃操作 用pair 存储3个数据pair&lt;int,pair&lt;int,int&gt;&gt; p(1,&#123;2,3&#125;); </div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>Related Articles</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/CTF-PHP%E4%BB%A3%E7%A0%81%E5%AE%A1%E8%AE%A1/" title="CTF-PHP代码审计"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-06-28</div><div class="info-item-2">CTF-PHP代码审计</div></div><div class="info-2"><div class="info-item-1">[TOC] 前置知识 包括系统预定义变量, 弱类型语言，错误控制运算符，变量默认值等等，有基础可跳过  超全局变量 - 预定义常量 $_POST $_GET $_COOKIE $_SESSION $_FILE $_REQUEST $_SERVER $_ENV          环境数据 $GLOBALS    所有全局变量  变量的默认值 当各种类型的变量在被定义但未赋值的时候，他们的默认值   Interger   &#x3D;&gt;   0 float &#x3D;&gt;       0.0 string &#x3D; &gt;  ‘’ array  &#x3D; &gt;  array() boolean   &#x3D;&gt;  false object   &#x3D;&gt;    空对象  错误控制运算符 @ 符号 将 @ 符号放置在 一个 php 表达式的前面，这个表达式所产生的任何信息都会被忽略掉  弱类型特性 在 php 中 有两种判断相等的比较符号 &#x3D;&#x3D; 和 &#x3D;&#x3D;&#x3D;   &#x3D;&#x3D; 不会判...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Lixiney</div><div class="author-info-description">Lixiney 的博客</div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">33</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">35</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">6</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Lixiney"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#MISC-%E6%9D%82%E9%A1%B9"><span class="toc-number">1.</span> <span class="toc-text">MISC 杂项</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%9A%84%E6%93%8D%E4%BD%9C"><span class="toc-number">1.1.</span> <span class="toc-text">文件的操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E8%AF%86%E5%88%AB"><span class="toc-number">1.1.1.</span> <span class="toc-text">文件类型识别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E5%88%86%E7%A6%BB"><span class="toc-number">1.1.2.</span> <span class="toc-text">文件分离</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E5%90%88%E5%B9%B6"><span class="toc-number">1.1.3.</span> <span class="toc-text">文件合并</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BE%E7%89%87%E9%9A%90%E5%86%99"><span class="toc-number">1.2.</span> <span class="toc-text">图片隐写</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9A"><span class="toc-number">1.2.1.</span> <span class="toc-text">补充：</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LSB-%E9%9A%90%E5%86%99"><span class="toc-number">1.2.2.</span> <span class="toc-text">LSB 隐写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PNG-%E5%9B%BE%E7%89%87%E5%AE%BD%E9%AB%98"><span class="toc-number">1.2.3.</span> <span class="toc-text">PNG 图片宽高</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#JPG-%E5%AE%BD%E9%AB%98"><span class="toc-number">1.2.4.</span> <span class="toc-text">JPG 宽高</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Exif%E9%9A%90%E5%86%99"><span class="toc-number">1.2.5.</span> <span class="toc-text">Exif隐写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#GIF-%E9%9A%90%E5%86%99"><span class="toc-number">1.2.6.</span> <span class="toc-text">GIF 隐写</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#bftools-%E5%B7%A5%E5%85%B7"><span class="toc-number">1.2.7.</span> <span class="toc-text">bftools 工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#silenteye-%E5%B7%A5%E5%85%B7"><span class="toc-number">1.2.8.</span> <span class="toc-text">silenteye 工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Stegdetect-%E5%B7%A5%E5%85%B7%E6%8E%A2%E6%B5%8B%E5%8A%A0%E5%AF%86%E6%96%B9%E5%BC%8F"><span class="toc-number">1.2.9.</span> <span class="toc-text">Stegdetect 工具探测加密方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#outguess-%E5%B7%A5%E5%85%B7"><span class="toc-number">1.2.10.</span> <span class="toc-text">outguess 工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#JPhs-%E5%B7%A5%E5%85%B7"><span class="toc-number">1.2.11.</span> <span class="toc-text">JPhs 工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#F5-%E5%B7%A5%E5%85%B7"><span class="toc-number">1.2.12.</span> <span class="toc-text">F5 工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Steghide-%E5%B7%A5%E5%85%B7"><span class="toc-number">1.2.13.</span> <span class="toc-text">Steghide 工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CQR-%E4%BA%8C%E7%BB%B4%E7%A0%81%E5%A4%84%E7%90%86"><span class="toc-number">1.2.14.</span> <span class="toc-text">CQR 二维码处理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%8B%E7%BC%A9%E6%96%87%E4%BB%B6%E5%A4%84%E7%90%86"><span class="toc-number">1.3.</span> <span class="toc-text">压缩文件处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BC%AA%E5%8A%A0%E5%AF%86"><span class="toc-number">1.3.1.</span> <span class="toc-text">伪加密</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#zip-%E4%BC%AA%E5%8A%A0%E5%AF%86"><span class="toc-number">1.3.1.1.</span> <span class="toc-text">zip 伪加密</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#rar-%E4%BC%AA%E5%8A%A0%E5%AF%86"><span class="toc-number">1.3.1.2.</span> <span class="toc-text">rar 伪加密</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#zip-%E5%AF%86%E7%A0%81%E7%A0%B4%E8%A7%A3"><span class="toc-number">1.3.2.</span> <span class="toc-text">zip 密码破解</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#rar-%E5%AF%86%E7%A0%81%E7%A0%B4%E8%A7%A3"><span class="toc-number">1.3.3.</span> <span class="toc-text">rar 密码破解</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%98%8E%E6%96%87%E6%94%BB%E5%87%BB"><span class="toc-number">1.3.3.1.</span> <span class="toc-text">明文攻击</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90-wireshark"><span class="toc-number">1.4.</span> <span class="toc-text">流量分析 wireshark</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%81%E9%87%8F%E5%8C%85%E4%BF%AE%E5%A4%8D"><span class="toc-number">1.4.1.</span> <span class="toc-text">流量包修复</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#tshark"><span class="toc-number">1.4.1.1.</span> <span class="toc-text">tshark</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%8F%E8%AE%AE%E5%88%86%E6%9E%90"><span class="toc-number">1.4.2.</span> <span class="toc-text">协议分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E6%8F%90%E5%8F%96"><span class="toc-number">1.4.3.</span> <span class="toc-text">数据提取</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%951%EF%BC%9A"><span class="toc-number">1.4.3.1.</span> <span class="toc-text">方法1：</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%BF%87%E6%BB%A4ip"><span class="toc-number">1.4.3.1.1.</span> <span class="toc-text">过滤ip</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%BF%87%E6%BB%A4%E7%AB%AF%E5%8F%A3"><span class="toc-number">1.4.3.1.2.</span> <span class="toc-text">过滤端口</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%BF%87%E6%BB%A4%E5%8D%8F%E8%AE%AE"><span class="toc-number">1.4.3.1.3.</span> <span class="toc-text">过滤协议</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E8%BF%87%E6%BB%A4mac"><span class="toc-number">1.4.3.1.4.</span> <span class="toc-text">过滤mac</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%8C%85%E9%95%BF%E5%BA%A6%E8%BF%87%E6%BB%A4"><span class="toc-number">1.4.3.1.5.</span> <span class="toc-text">包长度过滤</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#USB%E6%B5%81%E9%87%8F%E5%88%86%E6%9E%90"><span class="toc-number">1.4.3.1.6.</span> <span class="toc-text">USB流量分析</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%952%EF%BC%9A"><span class="toc-number">1.4.3.2.</span> <span class="toc-text">方法2：</span></a></li></ol></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/XXE-%E5%A4%96%E9%83%A8%E5%AE%9E%E4%BD%93%E6%B3%A8%E5%85%A5/" title="XXE-外部实体注入">XXE-外部实体注入</a><time datetime="2026-10-06T02:04:09.000Z" title="Created 2026-10-06 10:04:09">2026-10-06</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/CTF-CRYPTO-%E5%AF%86%E7%A0%81%E5%AD%A6/" title="CTF-CRYPTO[密码学]">CTF-CRYPTO[密码学]</a><time datetime="2026-06-26T15:07:13.000Z" title="Created 2026-06-26 23:07:13">2026-06-26</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/ClickJacking%E7%82%B9%E5%87%BB%E5%8A%AB%E6%8C%81%E6%BC%8F%E6%B4%9E/" title="ClickJacking点击劫持漏洞">ClickJacking点击劫持漏洞</a><time datetime="2026-06-16T13:04:56.000Z" title="Created 2026-06-16 21:04:56">2026-06-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/PWN-%E6%A0%88%E6%BA%A2%E5%87%BA/" title="PWN 栈溢出">PWN 栈溢出</a><time datetime="2026-05-25T08:22:17.000Z" title="Created 2026-05-25 16:22:17">2026-05-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/PWN-%E5%9F%BA%E7%A1%80%EF%BC%88%E4%BF%9D%E6%8A%A4%E6%9C%BA%E5%88%B6%EF%BC%89/" title="PWN-基础（保护机制）">PWN-基础（保护机制）</a><time datetime="2026-05-25T05:36:36.000Z" title="Created 2026-05-25 13:36:36">2026-05-25</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Lixiney</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/4.0.7/pangu.min.js"></script><script> const initPangu = () => { if (typeof pangu !== 'undefined') { pangu.spacingPage(); } }; document.addEventListener('DOMContentLoaded', initPangu); document.addEventListener('pjax:complete', initPangu); </script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>
